@@ -20,9 +20,9 @@ public class SellerController {
 
     @PutMapping("/{sellerId}/product-categories/{productCategoryId}")
     public ResponseEntity<String> addProductCategory(
-            @PathVariable UUID sellerId, 
+            @PathVariable UUID sellerId,
             @PathVariable UUID productCategoryId) {
-        
+
         String msg = sellerService.addProductCategory(sellerId, productCategoryId);
 
         if (msg.contains("does not exist")) {
@@ -55,25 +55,39 @@ public class SellerController {
         return ResponseEntity.status(HttpStatus.CREATED).body(msg);
     }
 
+    @PutMapping("/update/{id}")
+    public ResponseEntity<String> update(@PathVariable UUID id, @RequestBody Seller seller) {
+        String msg = sellerService.update(id, seller);
+        if (msg.contains("does not exist")) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(msg);
+        }
+        return ResponseEntity.ok(msg);
+    }
+
+    @DeleteMapping("/delete/{id}")
+    public ResponseEntity<String> delete(@PathVariable UUID id) {
+        String msg = sellerService.delete(id);
+        if (msg.contains("does not exist")) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(msg);
+        }
+        return ResponseEntity.ok(msg);
+    }
+
     @PutMapping("/{sellerId}/storefronts/{storefrontId}")
+    public ResponseEntity<String> moveSellerToStorefront(
+            @PathVariable UUID sellerId,
+            @PathVariable UUID storefrontId) {
 
-public ResponseEntity<String> moveSellerToStorefront(
+        String msg = sellerService.moveSellerToStorefront(sellerId, storefrontId);
 
-@PathVariable UUID sellerId,
-@PathVariable UUID storefrontId){
+        if (msg.contains("does not exist")) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(msg);
+        }
 
-String msg = sellerService.moveSellerToStorefront(sellerId, storefrontId);
+        if (msg.equals("Storefront is already occupied by another seller")) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(msg);
+        }
 
-if(msg.contains("does not exist")) {
-return ResponseEntity.status(HttpStatus.NOT_FOUND).body(msg);
-}
-
-if(msg.equals("Storefront is already occupied by another seller")) {
-
-return ResponseEntity.status(HttpStatus.CONFLICT).body(msg);
-}
-
-return ResponseEntity.ok(msg);
-}
-
+        return ResponseEntity.ok(msg);
+    }
 }

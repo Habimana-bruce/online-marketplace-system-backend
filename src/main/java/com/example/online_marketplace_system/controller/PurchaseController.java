@@ -35,6 +35,24 @@ public class PurchaseController {
         return service.getAll();
     }
 
+    @GetMapping("/by-status")
+    public List<Purchase> getByStatus(@RequestParam("status") PurchaseStatus status) {
+        return service.getAll().stream()
+                .filter(p -> p.getStatus() == status)
+                .toList();
+    }
+
+    @GetMapping("/between")
+    public List<Purchase> getBetween(
+            @RequestParam("start") LocalDate start,
+            @RequestParam("end") LocalDate end) {
+        return service.getAll().stream()
+                .filter(p -> p.getPurchaseDate() != null
+                        && !p.getPurchaseDate().isBefore(start)
+                        && !p.getPurchaseDate().isAfter(end))
+                .toList();
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<Purchase> getById(@PathVariable UUID id) {
         Optional<Purchase> purchase = service.getById(id);
@@ -73,7 +91,7 @@ public class PurchaseController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "5") int size) {
 
-        Pageable pageable = PageRequest.of(page, size, Sort.by("purachseDate").descending());
+        Pageable pageable = PageRequest.of(page, size, Sort.by("purchaseDate").descending());
 
         return service.getPurchasesPaginated(pageable);
     }
